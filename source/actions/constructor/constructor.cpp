@@ -91,7 +91,7 @@ nb_action_ptr ActionConstructor::Execute(IPluginContext* ctx, const cell_t* para
 	nb_action_ptr action = AllocateAction();
 	vstk.put(action, sizeof(nb_action_ptr));
 
-	for (int i = 0; i < numParams; i++, i++)
+	for (int i = 0; i < numParams; i++)
 	{
 		int size = m_param[i].size;
 		void* param = (void*)paramsBuffer[i];
@@ -139,8 +139,8 @@ bool ActionConstructor::AddParameter(PassType type, int flags, const ActionEncod
 
 	if (encoder == nullptr)
 	{
-		// static ActionEncoder defaultEncoder("g_defaultEncoder", "default");
-		// encoder = &defaultEncoder;
+		static ActionEncoder defaultEncoder("g_defaultEncoder", "default");
+		encoder = &defaultEncoder;
 	}
 
 	if (info.flags == 0)
