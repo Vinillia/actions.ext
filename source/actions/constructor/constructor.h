@@ -15,7 +15,6 @@
 #include <amtl/am-string.h>
 
 class ActionConstructor;
-class ActionEncoder;
 
 class ActionEncoder
 {
