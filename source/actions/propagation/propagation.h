@@ -55,14 +55,17 @@ class ActionPropagation
 	class execution_guard
 	{
 	public:
-		explicit execution_guard(ActionPropagation& owner) noexcept
+		execution_guard(ActionPropagation& owner, nb_action_ptr action) noexcept
 			: m_owner(owner)
+			, m_previousAction(g_actionsManager.GetRuntimeAction())
 		{
 			++m_owner.m_executionDepth;
+			g_actionsManager.SetRuntimeAction(action);
 		}
 
 		~execution_guard() noexcept
 		{
+			g_actionsManager.SetRuntimeAction(m_previousAction);
 			--m_owner.m_executionDepth;
 			m_owner.CleanupRemovedListeners();
 		}
@@ -72,6 +75,7 @@ class ActionPropagation
 
 	private:
 		ActionPropagation& m_owner;
+		nb_action_ptr m_previousAction;
 	};
 
 public:
@@ -169,10 +173,9 @@ public:
 
 
 		std::size_t dispatchCount = listeners->size();
-		execution_guard guard(*this);
+		execution_guard guard(*this, action);
 
 		ResultType returnResult = Pl_Continue;
-		g_actionsManager.SetRuntimeAction(action);
 
 		for (std::size_t i = 0; i < dispatchCount; ++i)
 		{
@@ -257,8 +260,6 @@ public:
 				returnResult = executeResult;
 			}
 		}
-
-		g_actionsManager.SetRuntimeAction(nullptr);
 
 		return returnResult;
 	}
