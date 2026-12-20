@@ -80,8 +80,8 @@ typeset ActionHandler
 	function Action (any action, int actor, float interval, ActionResult result);
 
 	/* OnEnd */
-	function void (any action, int actor, any nextAction, ActionResult result);
-	function Action (any action, int actor, any nextAction, ActionResult result);
+	function void (any action, int actor, any nextAction);
+	function Action (any action, int actor, any nextAction);
 
 	/* InitialContainedAction */
 	function Action (any action, int actor, any& child);
@@ -144,7 +144,7 @@ typeset ActionHandler
 	function Action (any action, int actor, const char[] command, ActionDesiredResult result);
 
 	/* IsAbleToBlockMovementOf */
-	function Action (any action, int actor, any nextbot, ActionDesiredResult result);
+	function Action (any action, int actor, any nextbot);
 
 	/* OnTerritoryContested, OnTerritoryCaptured, OnTerritoryLost */
 	function Action (any action, int actor, int territory);

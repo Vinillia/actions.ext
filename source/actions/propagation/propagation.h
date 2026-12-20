@@ -13,6 +13,8 @@
 #include <vector>
 #include <type_traits>
 
+static_assert(sizeof(Vector) == sizeof(cell_t) * 3);
+
 template<typename T>
 inline constexpr bool is_action_result_v = is_action_result<T>::value || is_action_desire_result<T>::value;
 
@@ -53,14 +55,17 @@ class ActionPropagation
 	class execution_guard
 	{
 	public:
-		explicit execution_guard(ActionPropagation& owner) noexcept
+		execution_guard(ActionPropagation& owner, nb_action_ptr action) noexcept
 			: m_owner(owner)
+			, m_previousAction(g_actionsManager.GetRuntimeAction())
 		{
 			++m_owner.m_executionDepth;
+			g_actionsManager.SetRuntimeAction(action);
 		}
 
 		~execution_guard() noexcept
 		{
+			g_actionsManager.SetRuntimeAction(m_previousAction);
 			--m_owner.m_executionDepth;
 			m_owner.CleanupRemovedListeners();
 		}
@@ -70,6 +75,7 @@ class ActionPropagation
 
 	private:
 		ActionPropagation& m_owner;
+		nb_action_ptr m_previousAction;
 	};
 
 public:
@@ -145,7 +151,7 @@ public:
 		}
 		else if constexpr (std::is_same_v<type, Vector>)
 		{
-			fn->PushArray(const_cast<cell_t*>(reinterpret_cast<const cell_t*>(&arg)), sizeof(Vector));
+			fn->PushArray(const_cast<cell_t*>(reinterpret_cast<const cell_t*>(&arg)), sizeof(Vector) / sizeof(cell_t));
 		}
 		else if constexpr (std::is_same_v<type, const char*>)
 		{
@@ -167,10 +173,9 @@ public:
 
 
 		std::size_t dispatchCount = listeners->size();
-		execution_guard guard(*this);
+		execution_guard guard(*this, action);
 
 		ResultType returnResult = Pl_Continue;
-		g_actionsManager.SetRuntimeAction(action);
 
 		for (std::size_t i = 0; i < dispatchCount; ++i)
 		{
@@ -203,7 +208,7 @@ public:
 				}
 				else if constexpr (std::is_same_v<TReturn, Vector>)
 				{
-					fn->PushArray((cell_t*)result, sizeof(Vector), SM_PARAM_COPYBACK);
+					fn->PushArray((cell_t*)result, sizeof(Vector) / sizeof(cell_t), SM_PARAM_COPYBACK);
 				}
 				else
 				{
@@ -255,8 +260,6 @@ public:
 				returnResult = executeResult;
 			}
 		}
-
-		g_actionsManager.SetRuntimeAction(nullptr);
 
 		return returnResult;
 	}

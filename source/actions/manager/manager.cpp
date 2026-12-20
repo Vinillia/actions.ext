@@ -120,7 +120,7 @@ void ActionsManager::ProcessInitialContainedAction(const ResultType& pl, nb_acti
 
 	if (newaction)
 	{
-		if (oldaction)
+		if (oldaction && oldaction != newaction)
 			delete oldaction;
 
 		if (parent)
