@@ -13,6 +13,8 @@
 #include <vector>
 #include <type_traits>
 
+static_assert(sizeof(Vector) == sizeof(cell_t) * 3);
+
 template<typename T>
 inline constexpr bool is_action_result_v = is_action_result<T>::value || is_action_desire_result<T>::value;
 
@@ -145,7 +147,7 @@ public:
 		}
 		else if constexpr (std::is_same_v<type, Vector>)
 		{
-			fn->PushArray(const_cast<cell_t*>(reinterpret_cast<const cell_t*>(&arg)), sizeof(Vector));
+			fn->PushArray(const_cast<cell_t*>(reinterpret_cast<const cell_t*>(&arg)), sizeof(Vector) / sizeof(cell_t));
 		}
 		else if constexpr (std::is_same_v<type, const char*>)
 		{
@@ -203,7 +205,7 @@ public:
 				}
 				else if constexpr (std::is_same_v<TReturn, Vector>)
 				{
-					fn->PushArray((cell_t*)result, sizeof(Vector), SM_PARAM_COPYBACK);
+					fn->PushArray((cell_t*)result, sizeof(Vector) / sizeof(cell_t), SM_PARAM_COPYBACK);
 				}
 				else
 				{
